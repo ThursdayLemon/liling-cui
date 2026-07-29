@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liling Cui</title>
+<meta name="description" content="Liling Cui — Professional Photographer, Creative Art Director, Advertising Director.">
+<style>
+  :root{
+    --black:#000;
+    --white:#fff;
+    --light-gray:#f9f9f9;
+    --fs-rg:12px;
+    --lh-rg:115%;
+    --ls-rg:-0.02em;
+    --fw:700;
+    --sans:Arial, Helvetica, "Helvetica Neue", sans-serif;
+    --xs:6px;
+    --sm:12px;
+    --rg:60px;
+    --md:120px;
+    --lg:160px;
+    --header-h:44px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background:var(--white); color:var(--black);
+    font-family:var(--sans); font-size:var(--fs-rg); font-weight:var(--fw);
+    line-height:var(--lh-rg); letter-spacing:var(--ls-rg);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  button{font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer;}
+  img,video{max-width:100%; display:block;}
+  p{max-width:none;}
+
+  /* ================= HEADER ================= */
+  header.nav{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    display:flex; align-items:center; justify-content:space-between; gap:var(--sm);
+    padding:var(--sm);
+    mix-blend-mode:difference;
+    flex-wrap:wrap;
+  }
+  header.nav, header.nav a, header.nav span{color:var(--white);}
+  .logo{font-weight:var(--fw);}
+  .clock{font-variant-numeric:tabular-nums;}
+  .nav-links{display:flex; gap:24px;}
+  .nav-links a{opacity:.55;}
+  .nav-links a.active{opacity:1;}
+  .header-right{display:flex; gap:24px; align-items:center;}
+  .ig-link{display:flex; align-items:center; color:var(--white);}
+
+  /* ================= VIEWS ================= */
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ================= HOME (horizontal peek video feed) ================= */
+  /* Centred in the viewport so the gap above and below the feed is equal.
+     Switching display on .active mirrors how #view-information opts into grid. */
+  #view-home{padding:var(--header-h) 0; min-height:100vh;}
+  #view-home.active{display:flex; align-items:center;}
+  .feed-wrap{position:relative; width:100%;}
+  .feed-wrap:hover .gallery-arrow{opacity:1;}
+  .feed{
+    display:flex; gap:var(--sm); overflow-x:auto; scroll-behavior:smooth;
+    scroll-snap-type:x mandatory; padding:0 var(--sm);
+    scrollbar-width:none;
+  }
+  .feed::-webkit-scrollbar{display:none;}
+  .feed-card{flex:0 0 65%; scroll-snap-align:start;}
+  @media (max-width:1024px){ .feed-card{flex-basis:74%;} }
+  /* Mobile: one column, vertically snapped one video per screen — the construction
+     bodeyco.com uses. The feed becomes its own viewport-tall scroll container (the
+     page itself no longer scrolls here), and each card is a full-height panel with
+     its content flex-centred. Centring comes from the panel, not from
+     scroll-snap-align:center, which drifts when card heights differ.
+     dvh keeps the panels stable when mobile Safari's URL bar shows/hides; the vh
+     line above it is the fallback for browsers without dvh. */
+  @media (max-width:768px){
+    #view-home{padding:0; min-height:100vh; min-height:100dvh;}
+    #view-home.active{display:block;}
+    .feed-wrap{height:100vh; height:100dvh;}
+    .feed{
+      flex-direction:column; gap:0;
+      height:100vh; height:100dvh;
+      overflow-x:hidden; overflow-y:auto;
+      scroll-snap-type:y mandatory;
+      overscroll-behavior-y:contain;
+    }
+    .feed-card{
+      flex:0 0 auto; width:100%;
+      height:100vh; height:100dvh;
+      scroll-snap-align:start;
+      display:flex; flex-direction:column; justify-content:center;
+    }
+    .feed-wrap .gallery-arrow{display:none;}
+  }
+  .frame{position:relative; width:100%; aspect-ratio:16/9; background:var(--black); overflow:hidden;}
+  .frame iframe{position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; transform-origin:center center;}
+  .feed-controls{
+    position:absolute; left:var(--sm); right:var(--sm); bottom:var(--sm);
+    display:flex; align-items:center; gap:var(--sm); color:var(--white);
+    opacity:0; transition:opacity .2s ease; z-index:2;
+  }
+  .frame:hover .feed-controls, .frame:focus-within .feed-controls{opacity:1;}
+  .feed-progress-track{position:absolute; left:var(--sm); right:var(--sm); bottom:6px; height:1px; background:rgba(255,255,255,.4); z-index:2;}
+  .feed-progress-fill{position:absolute; left:0; top:0; height:1px; width:0%; background:var(--white);}
+  .feed-index{position:absolute; top:var(--sm); right:var(--sm); color:var(--white); z-index:2;}
+  /* Two stacked lines under each video, left aligned: title, then client beneath
+     it as the sub-title. Halved opacity is how the rest of the site de-emphasises
+     secondary text (.gray, .journal-item-category). */
+  .feed-meta{padding-top:var(--sm); display:flex; flex-direction:column; align-items:flex-start; gap:var(--xs);}
+  .feed-meta .client{opacity:.5;}
+
+  /* ================= PROJECTS ARCHIVE (static 3-col grid) ================= */
+  #view-projects{padding:80px var(--sm);}
+  .project-grid{display:grid; grid-template-columns:repeat(12,1fr); gap:var(--rg) var(--xs);}
+  .grid-item{grid-column:span 4; display:flex; flex-direction:column; cursor:pointer;}
+  @media (max-width:1024px){ .grid-item{grid-column:span 6;} }
+  @media (max-width:768px){ .grid-item{grid-column:span 12;} }
+
+  .thumb-wrap{position:relative; width:100%; aspect-ratio:16/9; background:var(--black); overflow:hidden;}
+  .thumb-wrap img{width:100%; height:100%; object-fit:cover;}
+  .thumb-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none;}
+  .play-hint{position:absolute; left:var(--sm); bottom:var(--sm); color:var(--white); z-index:2; opacity:0; transition:opacity .2s ease;}
+  .grid-item:hover .play-hint{opacity:1;}
+  .index-num{position:absolute; top:var(--sm); right:var(--sm); color:var(--white); z-index:2;}
+
+  .controls-row{position:absolute; left:var(--sm); right:var(--sm); bottom:var(--sm); display:flex; align-items:center; gap:var(--sm); color:var(--white); z-index:2;}
+  .progress-track{position:absolute; left:var(--sm); right:var(--sm); bottom:6px; height:1px; background:rgba(255,255,255,.4); z-index:2;}
+  .progress-fill{position:absolute; left:0; top:0; height:1px; width:0%; background:var(--white);}
+  .grid-desc{padding-top:var(--sm);}
+
+  /* ================= JOURNAL INDEX (2-col grid: image, title, category, description) ================= */
+  #view-journal{padding:80px var(--sm);}
+  .journal-grid{display:grid; grid-template-columns:repeat(12,1fr); gap:var(--rg) var(--xs);}
+  .journal-item{grid-column:span 6; display:flex; flex-direction:column; cursor:pointer;}
+  @media (max-width:768px){ .journal-item{grid-column:span 12;} }
+  .journal-item .thumb-wrap{background:var(--light-gray);}
+  .journal-item .thumb-wrap img{object-fit:cover;}
+  .journal-item-body{padding-top:var(--sm); display:flex; flex-direction:column; gap:var(--xs);}
+  .journal-item-title{font-weight:var(--fw);}
+  .journal-item-category{opacity:.5;}
+  .journal-item-desc{opacity:.5; max-width:56ch;}
+
+  /* ================= JOURNAL DETAIL ================= */
+  #view-journal-detail{padding:100px 0 var(--lg);}
+  .jd-inner{max-width:900px; margin:0 auto; padding:0 var(--sm);}
+  .jd-back{display:inline-block; margin-bottom:var(--md); opacity:.5;}
+  #pdBack{margin-bottom:40px;}
+  .jd-back:hover{opacity:1;}
+  .jd-head h1{font-weight:var(--fw);}
+  .jd-meta{margin-top:var(--xs); opacity:.5;}
+
+  .gallery-wrap{
+    position:relative; width:100vw; left:50%; right:50%; margin-left:-50vw; margin-right:-50vw;
+    margin-top:var(--rg); overflow:hidden; /* halved from --md: text-to-images gap */
+  }
+  .gallery-track{
+    display:flex; gap:var(--sm); overflow-x:auto; scroll-behavior:smooth;
+    scroll-snap-type:x mandatory; padding:0 var(--sm);
+    scrollbar-width:none;
+  }
+  .gallery-track::-webkit-scrollbar{display:none;}
+  .gallery-item{flex:0 0 44%; scroll-snap-align:start;}
+  @media (max-width:768px){ .gallery-item{flex-basis:80%;} }
+  .gallery-item .frame-img{width:100%; aspect-ratio:4/5; object-fit:cover; background:var(--light-gray);}
+  .gallery-item.landscape{flex-basis:60%;}
+  @media (max-width:768px){ .gallery-item.landscape{flex-basis:88%;} }
+  .gallery-item.landscape .frame-img{aspect-ratio:3/2; object-fit:contain; background:var(--light-gray);}
+  /* Square treatment for 1:1 sources — cover crops nothing when the source is
+     already square, unlike the 4:5 portrait default which would shave off 20%. */
+  .gallery-item.square{flex-basis:52%;}
+  @media (max-width:768px){ .gallery-item.square{flex-basis:84%;} }
+  .gallery-item.square .frame-img{aspect-ratio:1/1; object-fit:cover; background:var(--light-gray);}
+  /* Native proportions: every frame keeps its own ratio. Width follows the image
+     at a fixed height, so nothing is cropped and nothing is letterboxed — needed
+     for sets that mix ratios (Dun Huang has both square and 3:2 frames). */
+  .gallery-item.native{flex:0 0 auto;}
+  .gallery-item.native .frame-img{
+    width:auto; max-width:none; height:min(68vh, 600px);
+    aspect-ratio:auto; object-fit:contain; background:var(--light-gray);
+  }
+  @media (max-width:768px){
+    /* A fixed height would push landscape frames wider than a phone screen, so
+       fix the width instead and let height follow the ratio. */
+    .gallery-item.native .frame-img{width:84vw; height:auto;}
+  }
+  .gallery-item figcaption{padding-top:var(--xs); opacity:.5;}
+
+  .gallery-arrow{
+    position:absolute; top:calc(50% - 14px); width:32px; height:32px; z-index:5;
+    background:var(--white); border-radius:50%; display:flex; align-items:center; justify-content:center;
+    opacity:0; transition:opacity .2s ease; box-shadow:0 0 0 1px rgba(0,0,0,.08);
+  }
+  .gallery-wrap:hover .gallery-arrow{opacity:1;}
+  .gallery-arrow.prev{left:var(--sm);}
+  .gallery-arrow.next{right:var(--sm);}
+  .gallery-counter{
+    position:absolute; left:var(--sm); bottom:var(--sm); z-index:5; color:var(--black);
+    background:var(--white); padding:2px 8px;
+  }
+
+  .jd-body{margin-top:var(--md);}
+  .jd-body p{max-width:66ch; margin-bottom:var(--sm); opacity:.8;}
+
+  /* ================= PROJECT DETAIL ================= */
+  #view-project-detail{padding:100px var(--sm) var(--lg);}
+  .pd-hero{position:relative; max-width:900px; margin:var(--sm) auto 0;}
+  .pd-hero .frame{aspect-ratio:16/9;}
+  .pd-hero:hover .gallery-arrow{opacity:1;}
+  .gray{opacity:.5;}
+  .pd-infobar{
+    display:flex; align-items:baseline; justify-content:space-between; gap:var(--sm);
+    max-width:900px; margin:var(--sm) auto 0;
+  }
+  .pd-identity{display:flex; gap:10px;}
+  .pd-desc{max-width:66ch; margin:var(--md) auto 0; opacity:.8;}
+  .pd-desc{max-width:900px; margin-left:auto; margin-right:auto;}
+  .pd-meta{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:var(--sm);
+    max-width:900px; margin:var(--md) auto 0;
+  }
+  .pd-meta h2{opacity:.5; margin-bottom:var(--xs);}
+  @media (max-width:640px){ .pd-meta{grid-template-columns:1fr;} }
+
+  /* ================= INFORMATION — 12 col grid ================= */
+  #view-information{padding:80px var(--sm); grid-template-columns:repeat(12,1fr); gap:var(--sm);}
+  #view-information.active{display:grid;}
+  .info-bio{grid-column:1 / span 7;}
+  .info-bio p{max-width:62ch; margin-bottom:var(--sm);}
+  .info-side{grid-column:9 / span 4;}
+  .info-block{margin-bottom:var(--md);}
+  .info-block h2{margin-bottom:var(--sm);}
+  .clients-list{display:flex; flex-wrap:wrap;}
+  .clients-list li{width:50%; padding:3px 0;}
+  .services-list li{padding:3px 0;}
+  .info-side a{text-decoration:underline; text-underline-offset:2px;}
+
+  @media (max-width:768px){
+    .info-bio, .info-side{grid-column:1 / span 12;}
+    /* Mobile only: Clients and Services side by side, Contact spanning both.
+       Row gap replaces .info-block's margin-bottom so the two columns stay
+       top-aligned instead of each carrying its own trailing margin. */
+    .info-side{
+      margin-top:var(--md);
+      display:grid; grid-template-columns:1fr 1fr; gap:var(--md) var(--xs);
+      align-content:start;
+    }
+    .info-side .info-block:first-child{grid-column:1 / -1;}
+    .info-side .info-block{margin-bottom:0;}
+    /* One client per row — undoes the desktop two-up wrap. */
+    .clients-list{display:block;}
+    .clients-list li{width:auto;}
+    header.nav{gap:var(--sm);}
+    .clock{display:none;}
+    /* Mobile only: clock hidden and links pinned top-right. order:0 and width:auto
+       undo the wrap-to-its-own-row behaviour; margin-left:auto states the right
+       alignment explicitly rather than leaning on space-between happening to do it
+       once the clock is hidden and the icon has left the row. */
+    .nav-links{gap:var(--sm); order:0; width:auto; margin-left:auto;}
+    /* Instagram moves out of the crowded header to the bottom-right of the screen.
+       Still a child of the blended header, so it keeps the difference-mode white. */
+    .header-right{position:fixed; right:var(--sm); bottom:var(--sm); z-index:1000;}
+  }
+
+  /* ================= DESKTOP ONLY (above the 768px mobile breakpoint) =================
+     Projects, Journal and Information sit centred in the viewport, so the gap above
+     and below the content is equal. min-height rather than height is what keeps this
+     safe: when the content is taller than the viewport the section simply grows, the
+     centring becomes a no-op, and the 80px padding still holds. A fixed height would
+     overflow the content past the top edge instead. */
+  @media (min-width:769px){
+    #view-projects, #view-journal, #view-information{min-height:100vh;}
+    #view-projects.active, #view-journal.active{display:flex; align-items:center;}
+    /* Grids are flex children here, so they need an explicit full width — otherwise
+       they'd shrink to their content. */
+    .project-grid, .journal-grid{width:100%;}
+    #view-information.active{align-content:center;}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#home" data-view="home">Liling Cui</a>
+  <span class="clock" id="clock"></span>
+  <nav class="nav-links">
+    <a href="#projects" data-view="projects" data-nav="projects">Projects</a>
+    <a href="#journal" data-view="journal" data-nav="journal">Journal</a>
+    <a href="#information" data-view="information" data-nav="information">Information</a>
+  </nav>
+  <div class="header-right">
+    <a href="https://www.instagram.com/stories/reikotree/" target="_blank" rel="noopener" aria-label="Instagram" class="ig-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="2" width="20" height="20" rx="5"/>
+        <circle cx="12" cy="12" r="4.2"/>
+        <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<main>
+
+  <section class="view" id="view-home" data-view="home">
+    <div class="feed-wrap" id="feedWrap">
+      <div class="feed" id="feed"></div>
+      <button class="gallery-arrow prev" id="feedPrev" aria-label="Previous">&larr;</button>
+      <button class="gallery-arrow next" id="feedNext" aria-label="Next">&rarr;</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-projects" data-view="projects">
+    <div class="project-grid" id="projectGrid"></div>
+  </section>
+
+  <section class="view" id="view-project-detail" data-view="project-detail">
+    <div class="jd-inner">
+      <a class="jd-back" id="pdBack" href="#projects" data-view="projects">← Projects</a>
+    </div>
+    <div class="pd-hero">
+      <div class="frame" id="pdFrame">
+        <iframe id="pdIframe" src="" allow="autoplay; fullscreen; picture-in-picture"></iframe>
+        <div class="progress-track"><div class="progress-fill" id="pdFill"></div></div>
+        <div class="controls-row">
+          <button class="play-btn" id="pdPlayBtn" type="button">Pause</button>
+          <button class="mute-btn" id="pdMuteBtn" type="button">Mute</button>
+          <span class="time" id="pdTime">00:00 / 00:00</span>
+        </div>
+      </div>
+      <button class="gallery-arrow prev" id="pdPrev" aria-label="Previous">&larr;</button>
+      <button class="gallery-arrow next" id="pdNext" aria-label="Next">&rarr;</button>
+    </div>
+    <div class="pd-infobar">
+      <span class="pd-more gray">More</span>
+      <span class="pd-identity">
+        <span id="pdClient"></span><span id="pdTitle" class="gray"></span>
+      </span>
+      <span class="pd-count">
+        <span id="pdCountCurrent"></span><span id="pdCountTotal" class="gray"></span>
+      </span>
+    </div>
+    <div class="jd-inner">
+      <p class="pd-desc" id="pdDesc"></p>
+      <div class="pd-meta">
+        <div><h2>Services</h2><p id="pdMetaServices"></p></div>
+        <div><h2>Type</h2><p id="pdMetaType"></p></div>
+        <div><h2>Credits</h2><p id="pdMetaCredits"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-journal" data-view="journal">
+    <div class="journal-grid" id="journalGrid"></div>
+  </section>
+
+  <section class="view" id="view-journal-detail" data-view="journal-detail">
+    <div class="jd-inner">
+      <a class="jd-back" href="#journal" data-view="journal">← Journal</a>
+      <div class="jd-head">
+        <h1 id="jdTitle"></h1>
+        <div class="jd-meta" id="jdMeta"></div>
+      </div>
+    </div>
+
+    <div class="gallery-wrap" id="galleryWrap">
+      <div class="gallery-track" id="galleryTrack"></div>
+      <button class="gallery-arrow prev" id="galleryPrev" aria-label="Previous">&larr;</button>
+      <button class="gallery-arrow next" id="galleryNext" aria-label="Next">&rarr;</button>
+      <div class="gallery-counter" id="galleryCounter">01 / 01</div>
+    </div>
+
+    <div class="jd-inner jd-body" id="jdBody"></div>
+  </section>
+
+  <section class="view" id="view-information" data-view="information">
+    <div class="info-bio">
+      <p>Liling Cui is an award-winning photographer and creative director working at the intersection of documentary storytelling and fashion art direction. Her practice centers on minority garment heritage and sacred rituals, grounded in extensive fieldwork across Tibetan regions to document living cultural traditions amid ongoing societal shifts.</p>
+      <p>Bringing over a decade of commercial experience to her fine art practice, Liling has led high-profile campaigns across Asian markets for global brands including BMW, Volkswagen, MINI, and Samsung. Notably, she spearheaded the global launch of the SMART concept car and directed Volkswagen&rsquo;s ID.Tech campaign&mdash;conceptualizing core creative strategies, overseeing production partnerships, and ensuring uncompromising craft execution.</p>
+      <p>Her acclaimed series, Village Above Clouds, was named a finalist at both the Luxembourg Art Prize and the Athens Photo Festival. Her project Dear God has been exhibited at the Venice International Art Fair and London Contemporary, with her work featured across international art publications.</p>
+    </div>
+
+    <div class="info-side">
+      <div class="info-block">
+        <h2>Contact</h2>
+        <p>Inquiries</p>
+        <p><a href="mailto:reikocui@gmail.com">reikocui@gmail.com</a></p>
+      </div>
+      <div class="info-block">
+        <h2>Clients</h2>
+        <ul class="clients-list">
+          <li>BMW</li>
+          <li>MINI</li>
+          <li>Volkswagen</li>
+          <li>Samsung</li>
+          <li>Porsche</li>
+          <li>Huawei</li>
+          <li>Penhaligon's</li>
+          <li>L'Artisan Parfumeur</li>
+          <li>KAMA</li>
+        </ul>
+      </div>
+      <div class="info-block">
+        <h2>Services</h2>
+        <ul class="services-list">
+          <li>Photography</li>
+          <li>Creative Direction</li>
+          <li>Art Direction</li>
+          <li>Advertising Campaigns</li>
+          <li>Documentary Storytelling</li>
+          <li>Fine Art Projects</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://player.vimeo.com/api/player.js"></script>
+<script>
+  /* ---------------- shared helpers ---------------- */
+  function fmt(s){
+    if(!isFinite(s)) return '00:00';
+    const m = Math.floor(s/60), sec = Math.floor(s%60);
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  // One snap step for the home feed, whose cards are all the same width.
+  // The journal gallery uses measured offsets instead — see galleryOffsets.
+  function trackStep(track){
+    const item = track.firstElementChild;
+    if (!item) return 0;
+    const style = getComputedStyle(track);
+    const gap = parseFloat(style.columnGap || style.gap || 0) || 0;
+    return item.getBoundingClientRect().width + gap;
+  }
+
+  const works = [
+    { id:'619129442', client:'smart',            title:'Concept Car - Light Show',
+      thumb:'https://i.vimeocdn.com/video/1261347954-04806a063b0a80a026327959bcc677ed74db5ffe0d1d5f234_2400?region=us',
+      desc:'A short film exploring the smart concept car\u2019s ambient lighting design, shot at night to highlight its interior glow and silhouette.',
+      type:'Commercial', credits:'Photography & Direction \u2014 Liling Cui' },
+    { id:'619130377', client:'smart',            title:'2021 Concept Car Beauty Show',
+      thumb:'https://i.vimeocdn.com/video/1261348500-e16064e1c0220239b9027050e3160ce4f086b8e01d8ad1b5c_2400?region=us',
+      desc:'Beauty coverage of the smart concept car for its 2021 unveiling, focused on surface, reflection, and form.',
+      type:'Commercial', credits:'Photography & Direction \u2014 Liling Cui' },
+    { id:'665272233', client:'Personal Project', title:'The Village Above The Clouds',
+      thumb:'https://i.vimeocdn.com/video/1349299124-568d032ae49c771202e05095774380c486a5d9745eadeffd5312eb31c2316250-d_2400?region=us',
+      desc:'A long-term documentary following a Tibetan nomadic family in Amdo, recording daily life, garment heritage, and ritual above the cloud line.',
+      type:'Documentary', credits:'Photography & Direction \u2014 Liling Cui' },
+    { id:'619127975', client:'smart',            title:'Concept Logo Animation',
+      thumb:'https://i.vimeocdn.com/video/1261345943-7ea69358da6a7dec9caa5c708de30e7e8d6ef234610999a60_2400?region=us',
+      desc:'A short motion piece animating the smart concept car\u2019s identity mark for brand and digital use.',
+      type:'Commercial / Motion', credits:'Photography & Direction \u2014 Liling Cui' },
+    { id:'619125365', client:'smart',            title:'Concept — Future Anyone',
+      thumb:'https://i.vimeocdn.com/video/1346719910-07605a701df5286fb6d8554aa8dda0eb9ef4bded8b8fd34c29801ce79442b439-d_2400?region=us',
+      desc:'A campaign film introducing the smart concept car\u2019s vision for accessible, everyday mobility.',
+      type:'Commercial', credits:'Photography & Direction \u2014 Liling Cui' },
+    { id:'665374638', client:'ID.Tech',          title:'Feature (Mix Version)',
+      thumb:'https://i.vimeocdn.com/video/1346723203-9a1dcf5790d8609c151e19dfd42be7808db490c030f30b5a9b07d85083c484b7-d_2400?region=us',
+      desc:'A brand feature edited for ID.Tech, combining documentary and commercial footage into a single mixed cut.',
+      type:'Commercial / Brand Film', credits:'Photography & Direction \u2014 Liling Cui' },
+  ];
+
+  /* ---------------- HOME: one-column vertical video feed ---------------- */
+  const feed = document.getElementById('feed');
+  works.forEach((w, i) => {
+    const card = document.createElement('div');
+    card.className = 'feed-card';
+    card.dataset.index = i;
+    card.innerHTML = `
+      <div class="frame">
+        <iframe src="https://player.vimeo.com/video/${w.id}?title=0&byline=0&portrait=0&controls=0&muted=1&dnt=1"
+          allow="autoplay; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div class="feed-progress-track"><div class="feed-progress-fill"></div></div>
+        <div class="feed-controls">
+          <button class="play-btn" type="button">Play</button>
+          <button class="mute-btn" type="button">Unmute</button>
+          <span class="time">00:00 / 00:00</span>
+        </div>
+      </div>
+      <div class="feed-meta">
+        <div class="title">${w.title}</div>
+        <div class="client">${w.client}</div>
+      </div>
+    `;
+    card.addEventListener('click', () => showProjectDetail(i));
+    feed.appendChild(card);
+  });
+
+  // Vimeo fits the video inside the iframe, so any clip that isn't 16:9 shows
+  // black bars against the frame. Scale the iframe up until the video covers the
+  // frame in both axes and let .frame's overflow:hidden crop the overhang.
+  // Ratio-based, so it survives resize without recalculating; measuring the
+  // frame instead would divide by zero whenever Home is the inactive view.
+  const FRAME_RATIO = 16 / 9;
+  function coverFrame(player, iframe){
+    Promise.all([player.getVideoWidth(), player.getVideoHeight()])
+      .then(([vw, vh]) => {
+        if (!vw || !vh) return;
+        const videoRatio = vw / vh;
+        const scale = videoRatio < FRAME_RATIO
+          ? FRAME_RATIO / videoRatio   // taller than 16:9 → bars at the sides
+          : videoRatio / FRAME_RATIO;  // wider than 16:9 → bars top and bottom
+        if (scale > 1.001) iframe.style.transform = `scale(${scale})`;
+      })
+      .catch(()=>{});
+  }
+
+  const feedPlayers = new Map();
+  const feedMobile = window.matchMedia('(max-width:768px)');
+
+  document.querySelectorAll('#feed .frame').forEach(frame => {
+    const iframe = frame.querySelector('iframe');
+    const player = new Vimeo.Player(iframe);
+    feedPlayers.set(frame, player);
+    coverFrame(player, iframe);
+    const playBtn = frame.querySelector('.play-btn');
+    const muteBtn = frame.querySelector('.mute-btn');
+    const timeEl = frame.querySelector('.time');
+    const fill = frame.querySelector('.feed-progress-fill');
+    let muted = true, duration = 0;
+
+    // Mute via setMuted, never setVolume(0): a zeroed volume survives unmuting,
+    // so setMuted(false) would leave the video silent with the button reading 'Mute'.
+    player.setMuted(true).catch(()=>{});
+    player.getDuration().then(d => { duration = d; timeEl.textContent = `00:00 / ${fmt(d)}`; }).catch(()=>{});
+    player.on('timeupdate', data => {
+      duration = duration || data.duration;
+      timeEl.textContent = `${fmt(data.seconds)} / ${fmt(duration)}`;
+      fill.style.width = duration ? (data.seconds/duration*100) + '%' : '0%';
+    });
+    player.on('play', () => playBtn.textContent = 'Pause');
+    player.on('pause', () => playBtn.textContent = 'Play');
+
+    frame.addEventListener('mouseenter', () => player.play().catch(()=>{}));
+    frame.addEventListener('mouseleave', () => player.pause().catch(()=>{}));
+
+    playBtn.addEventListener('click', (e) => { e.stopPropagation(); player.getPaused().then(p => p ? player.play() : player.pause()); });
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      player.setMuted(muted).catch(()=>{});
+      // Restore an audible level explicitly — the embed starts at muted=1 and the
+      // player can come back from mute still sitting at volume 0.
+      if (!muted) player.setVolume(1).catch(()=>{});
+      muteBtn.textContent = muted ? 'Unmute' : 'Mute';
+    });
+  });
+
+  // Touch devices never fire mouseenter, so the snapped mobile feed would sit on
+  // six frozen frames. Drive playback from what's on screen instead — threshold 0.5
+  // is the same figure bodeyco.com's own video observer uses. Desktop keeps hover,
+  // so the observer only acts while the mobile breakpoint is active.
+  const feedInView = new IntersectionObserver(entries => {
+    if (!feedMobile.matches) return;
+    entries.forEach(entry => {
+      const player = feedPlayers.get(entry.target);
+      if (!player) return;
+      if (entry.isIntersecting) player.play().catch(()=>{});
+      else player.pause().catch(()=>{});
+    });
+  }, { root: feed, threshold: 0.5 });
+  feedPlayers.forEach((player, frame) => feedInView.observe(frame));
+
+  document.getElementById('feedNext').addEventListener('click', () => {
+    feed.scrollBy({ left: trackStep(feed), behavior:'smooth' });
+  });
+  document.getElementById('feedPrev').addEventListener('click', () => {
+    feed.scrollBy({ left: -trackStep(feed), behavior:'smooth' });
+  });
+
+  /* ---------------- PROJECTS: static archive grid, click-through to detail page ---------------- */
+  const grid = document.getElementById('projectGrid');
+  works.forEach((w, i) => {
+    const item = document.createElement('div');
+    item.className = 'grid-item';
+    item.innerHTML = `
+      <div class="thumb-wrap">
+        <span class="index-num">${String(i+1).padStart(2,'0')}</span>
+        <img src="${w.thumb}" alt="${w.title}" loading="lazy">
+        <span class="play-hint">View</span>
+      </div>
+      <div class="grid-desc">
+        <div class="client">${w.client}</div>
+        <div class="title">${w.title}</div>
+      </div>
+    `;
+    item.addEventListener('click', () => showProjectDetail(i));
+    grid.appendChild(item);
+  });
+
+  /* ---------------- PROJECT DETAIL (shared by Home + Projects) ---------------- */
+  let pdPlayer = null, pdIndex = 0, pdMuted = false, pdDuration = 0;
+
+  // Navigation entry point: writes the hash so the browser records a history
+  // entry, then the resulting hashchange calls renderProjectDetail.
+  function showProjectDetail(i){
+    navigate('#project-detail/' + i);
+  }
+
+  function renderProjectDetail(i){
+    pdIndex = i;
+    const w = works[i];
+    document.getElementById('pdClient').textContent = w.client;
+    document.getElementById('pdTitle').textContent = w.title;
+    document.getElementById('pdDesc').textContent = w.desc;
+    document.getElementById('pdMetaServices').textContent = 'Production';
+    document.getElementById('pdMetaType').textContent = w.type;
+    document.getElementById('pdMetaCredits').textContent = w.credits;
+    document.getElementById('pdCountCurrent').textContent = String(i+1).padStart(3,'0');
+    document.getElementById('pdCountTotal').textContent = String(works.length).padStart(3,'0');
+
+    const iframe = document.getElementById('pdIframe');
+    iframe.src = `https://player.vimeo.com/video/${w.id}?title=0&byline=0&portrait=0&controls=0&autoplay=1&muted=0&dnt=1`;
+    pdPlayer = new Vimeo.Player(iframe);
+    pdMuted = false; pdDuration = 0;
+    const playBtn = document.getElementById('pdPlayBtn');
+    const muteBtn = document.getElementById('pdMuteBtn');
+    const timeEl = document.getElementById('pdTime');
+    const fill = document.getElementById('pdFill');
+    playBtn.textContent = 'Pause';
+    muteBtn.textContent = 'Mute';
+    fill.style.width = '0%';
+
+    pdPlayer.getDuration().then(d => { pdDuration = d; timeEl.textContent = `00:00 / ${fmt(d)}`; }).catch(()=>{});
+    pdPlayer.on('timeupdate', data => {
+      pdDuration = pdDuration || data.duration;
+      timeEl.textContent = `${fmt(data.seconds)} / ${fmt(pdDuration)}`;
+      fill.style.width = pdDuration ? (data.seconds/pdDuration*100) + '%' : '0%';
+    });
+    pdPlayer.on('play', () => playBtn.textContent = 'Pause');
+    pdPlayer.on('pause', () => playBtn.textContent = 'Play');
+
+    showView('project-detail');
+  }
+
+  function pdStopPlayback(){
+    const iframe = document.getElementById('pdIframe');
+    if (iframe) iframe.src = '';
+    pdPlayer = null;
+  }
+
+  document.getElementById('pdPrev').addEventListener('click', () => showProjectDetail((pdIndex - 1 + works.length) % works.length));
+  document.getElementById('pdNext').addEventListener('click', () => showProjectDetail((pdIndex + 1) % works.length));
+  document.getElementById('pdPlayBtn').addEventListener('click', () => { if (pdPlayer) pdPlayer.getPaused().then(p => p ? pdPlayer.play() : pdPlayer.pause()); });
+  document.getElementById('pdMuteBtn').addEventListener('click', () => {
+    if (!pdPlayer) return;
+    pdMuted = !pdMuted;
+    pdPlayer.setMuted(pdMuted);
+    document.getElementById('pdMuteBtn').textContent = pdMuted ? 'Unmute' : 'Mute';
+  });
+
+  /* ---------------- JOURNAL INDEX ---------------- */
+  const journalEntries = [
+    {
+      slug:'village-above-clouds',
+      cover:'images/covers/village-above-clouds.jpg',
+      title:'Village Above Clouds',
+      category:'Documentary',
+      description:'Field notes from a long-term project recording garment heritage and daily ritual with a Tibetan nomadic family in Amdo.',
+      meta:'Documentary — Field notes, Amdo, Tibetan Plateau',
+      body:[
+        `Sichuan Province is home to the second-largest Tibetan population in China, after the Tibet Autonomous Region. I spent two months living, interviewing, and photographing in Tarshul Village, one of the highest inhabited villages in China, situated at an average altitude of 4,520 meters. Like many traditional Tibetan settlements, the village was established around a monastery, reflecting the close relationship between community life, religion, and the Himalayan cultural landscape.`,
+        `Traditionally, Tibetan pastoral life has been centred on herding. Although herdsmen are predominantly male, both men and women share responsibility for caring for livestock and supporting the household. Every family member contributes to daily life, including children after school, and many young people begin herding during their teenage years. Those who choose not to become herders often enter monastic life, making herders and monks the two pillars of the community. Their lives are deeply connected, both socially and spiritually.`,
+        `Today, this way of life is undergoing significant change. The expansion of education, increasing access to the internet, and the influence of modern culture have encouraged many young Tibetans to pursue opportunities beyond their villages. At the same time, government policies have made it increasingly uncommon for young children to enter monasteries. As the number of both herders and monks declines, the traditions, knowledge, and artistic practices rooted in these lifestyles are gradually fading. More young people are leaving for cities, and the continuity of Himalayan cultural heritage faces growing challenges.`,
+        `Many aspects of local culture remain undocumented and are at risk of disappearing. Traditional knowledge is often preserved only through oral transmission, yet there are fewer people able or willing to carry it forward. Many herding families are understandably focused on their daily livelihoods and have limited resources to document or preserve their cultural heritage. As older generations pass away, invaluable stories, artworks, and customs risk being lost.`,
+        `Over the coming years, I plan to continue documenting the cultural heritage of Tarshul Village through long-term photographic research. My work will focus on subjects such as ancient Thangka paintings, oral histories, traditional folk dramas, and other forms of intangible cultural heritage. These traditions represent a rich cultural legacy that deserves greater attention and preservation. Through this ongoing project, I hope to collaborate with local residents, create a lasting visual archive, and inspire younger generations to reconnect with and value their own cultural heritage.`
+      ]
+    },
+    {
+      slug:'objective',
+      cover:'images/covers/objective.jpg',
+      title:'Objective',
+      category:'Personal Project',
+      description:'Sea, light, curtain, chair and hanger — a short visual diary on the objects that quietly hold the order of everyday life.',
+      meta:'Personal Project — Visual Diary',
+      body:[
+        `Sea, light, curtain, chair and hanger. Those things or far away, or eternal, or close, or short-lived, they're all real and quietly maintaining the order and meaning of the objective world. I experienced them at that moment.`
+      ]
+    },
+    {
+      slug:'god-in-your-eye',
+      cover:'images/covers/god-in-your-eye.jpg',
+      title:'God in your eye',
+      category:'Portrait, Photography',
+      description:'',
+      meta:'Photography',
+      body:[
+        `There are no gods in the world&mdash;only the embodiment of human ideas and the projection of our collective social experience. Every deity reflects the culture, values, and imagination of the people who created and worshipped them. As a result, gods from different regions inevitably carry strong ethnic, historical, and cultural identities.`,
+        `The appearance and character of these gods vary dramatically. Shiva in Indian mythology bears little resemblance to Taishang Laojun in Chinese mythology, while Anubis of ancient Egypt is entirely different from both. Even religions that have spread across the world do not produce a single, universal image of the divine. Instead, believers imagine God through the lens of their own culture. Jesus in Mexico, for example, becomes a reflection of Mexican identity, embodying the physical features, emotions, and values of the people who worship him.`
+      ]
+    },
+    {
+      slug:'ritual',
+      cover:'images/covers/ritual.jpg',
+      title:'Ritual',
+      category:'Fine art photography',
+      description:'',
+      meta:'Photography',
+      body:[]
+    },
+    {
+      slug:'dun-huang',
+      cover:'images/covers/dun-huang.jpg',
+      title:'Dun Huang',
+      category:'Photography',
+      description:'',
+      meta:'Photography',
+      body:[]
+    },
+    {
+      slug:'johnstons-of-elgin',
+      cover:'images/covers/johnstons-of-elgin.jpg',
+      title:'Johnstons of Elgin',
+      category:'Photography',
+      description:'Johnstons of Elgin presentation show',
+      meta:'Photography',
+      body:[]
+    },
+    {
+      slug:'rainbow-on-you',
+      cover:'images/covers/rainbow-on-you.jpg',
+      title:'Rainbow on you',
+      category:'Photography',
+      description:'',
+      meta:'Photography',
+      body:[]
+    },
+    {
+      slug:'future-anyone',
+      cover:'images/covers/future-anyone.jpg',
+      title:'Future anyone',
+      category:'Advertising',
+      description:'smart concept car lifestyle shooting by phone',
+      meta:'Advertising, Automotive',
+      body:[
+        `smart concept car global launching`
+      ]
+    }
+  ];
+  const journalGrid = document.getElementById('journalGrid');
+  journalEntries.forEach((entry, i) => {
+    const item = document.createElement('div');
+    item.className = 'journal-item';
+    item.innerHTML = `
+      <div class="thumb-wrap"><img src="${entry.cover}" alt="${entry.title}" loading="lazy"></div>
+      <div class="journal-item-body">
+        <div class="journal-item-title">${entry.title}</div>
+        <div class="journal-item-category">${entry.category}</div>
+        ${entry.description ? `<div class="journal-item-desc">${entry.description}</div>` : ''}
+      </div>
+    `;
+    item.addEventListener('click', () => showJournalDetail(i));
+    journalGrid.appendChild(item);
+  });
+
+  function showJournalDetail(i){
+    navigate('#journal-detail/' + i);
+  }
+
+  function renderJournalDetail(i){
+    const entry = journalEntries[i];
+    document.getElementById('jdTitle').textContent = entry.title;
+    document.getElementById('jdMeta').textContent = entry.meta;
+    // Entries can ship with no body text. Hide the container rather than leaving an
+    // empty div behind, since .jd-body carries a 120px top margin that would
+    // otherwise show up as dead space under the gallery.
+    const jdBody = document.getElementById('jdBody');
+    jdBody.innerHTML = entry.body.map(p => `<p>${p}</p>`).join('');
+    jdBody.style.display = entry.body.length ? '' : 'none';
+    const gallery = galleries[entry.slug];
+    if (gallery) renderGallery(gallery.photos, gallery.layout);
+    showView('journal-detail');
+  }
+
+  /* ---------------- JOURNAL DETAIL: peek gallery, 2 full + partial 3rd, hover arrows ---------------- */
+  const journalPhotos = [
+    { src:'images/village-above-clouds/01-the-village.jpg',     caption:'The Village' },
+    { src:'images/village-above-clouds/02-outside.jpg',         caption:'Outside' },
+    { src:'images/village-above-clouds/03-father.jpg',          caption:'Father' },
+    { src:'images/village-above-clouds/04-mother.jpg',          caption:'Mother' },
+    { src:'images/village-above-clouds/05-sister-in-law.jpg',   caption:'Sister-in-law' },
+    { src:'images/village-above-clouds/06-sister-in-law.jpg', caption:'Sister-in-law' },
+    { src:'images/village-above-clouds/07-little-sister.jpg',   caption:'Little Sister' },
+    { src:'images/village-above-clouds/08-kid.jpg',             caption:'Kid' },
+    { src:'images/village-above-clouds/09-kid.jpg',            caption:'Kid' },
+    { src:'images/village-above-clouds/10-monk-cousin.jpg',   caption:'Monk Cousin' },
+    { src:'images/village-above-clouds/11-monk-cousin.jpg',   caption:'Monk Cousin' },
+    { src:'images/village-above-clouds/12-chozsang.jpg',        caption:'Chozsang' },
+    { src:'images/village-above-clouds/13-the-flock.jpg',           caption:'The Flock' },
+    { src:'images/village-above-clouds/14-yak-in-the-rain.jpg', caption:'Yak in the Rain' },
+    { src:'images/village-above-clouds/15-rock.jpg',            caption:'Rock' },
+    { src:'images/village-above-clouds/16-abandoned-house.jpg', caption:'Abandoned House' },
+    { src:'images/village-above-clouds/17-living-room.jpg',   caption:'Living Room' },
+    { src:'images/village-above-clouds/18-living-room.jpg',   caption:'Living Room' },
+  ];
+
+  const objectivePhotos = [
+    { src:'images/objective/01.jpg',  caption:'01' },
+    { src:'images/objective/02.jpg',  caption:'02' },
+    { src:'images/objective/03.jpg',  caption:'03' },
+    { src:'images/objective/04.jpg',  caption:'04' },
+    { src:'images/objective/05.jpg',  caption:'05' },
+    { src:'images/objective/06.jpg',  caption:'06' },
+    { src:'images/objective/07.jpg',  caption:'07' },
+    { src:'images/objective/08.jpg',  caption:'08' },
+    { src:'images/objective/09.jpg',  caption:'09' },
+    { src:'images/objective/10.jpg', caption:'10' },
+    { src:'images/objective/11.jpg', caption:'11' },
+  ];
+
+  // Uncaptioned sets are sequentially numbered files, so build the list instead of
+  // spelling out dozens of near-identical lines. The two older sets keep their
+  // literal arrays because each of their photos carries a caption.
+  const seq = (slug, n) =>
+    Array.from({ length: n }, (_, i) => ({ src: `images/${slug}/${String(i + 1).padStart(2, '0')}.jpg` }));
+
+  const journal3Photos   = seq('future-anyone', 10);
+  const ritualPhotos     = seq('ritual', 7);
+  const dunHuangPhotos   = seq('dun-huang', 9);
+  const johnstonsPhotos  = seq('johnstons-of-elgin', 9);
+  const rainbowPhotos    = seq('rainbow-on-you', 8);
+  const godInYourEyePhotos = seq('god-in-your-eye', 9);
+
+  // Gallery per journal entry, keyed by slug. Replaces the old
+  // if (entry.slug === "objective") branch, so adding an entry needs one line
+  // here rather than another arm of an if/else.
+  const galleries = {
+    'village-above-clouds': { photos: journalPhotos,     layout: 'portrait'  },
+    'objective':            { photos: objectivePhotos,   layout: 'landscape' },
+    'future-anyone':        { photos: journal3Photos,    layout: 'square'    },
+    'ritual':               { photos: ritualPhotos,      layout: 'native'    },
+    'dun-huang':            { photos: dunHuangPhotos,    layout: 'native'    },
+    'johnstons-of-elgin':   { photos: johnstonsPhotos,   layout: 'native'    },
+    'rainbow-on-you':       { photos: rainbowPhotos,     layout: 'native'    },
+    'god-in-your-eye':      { photos: godInYourEyePhotos, layout: 'native'   },
+  };
+
+  const galleryTrack = document.getElementById('galleryTrack');
+  let currentPhotos = journalPhotos;
+
+  // layout is 'portrait' (the default, needing no extra class), 'landscape' or
+  // 'square'. Captions are optional — an entry can ship photos without them.
+  function renderGallery(photos, layout){
+    currentPhotos = photos;
+    galleryTrack.innerHTML = '';
+    photos.forEach(p => {
+      const fig = document.createElement('figure');
+      fig.className = 'gallery-item' + (layout && layout !== 'portrait' ? ' ' + layout : '');
+      const caption = p.caption ? `<figcaption>${p.caption}</figcaption>` : '';
+      fig.innerHTML = `<img class="frame-img" src="${p.src}" alt="${p.caption || ''}" loading="lazy">${caption}`;
+      galleryTrack.appendChild(fig);
+    });
+    galleryTrack.scrollLeft = 0;
+    requestAnimationFrame(updateGalleryCounter);
+  }
+  renderGallery(journalPhotos, 'portrait');
+
+  const galleryCounter = document.getElementById('galleryCounter');
+  // Measured item positions in the track's scroll coordinates. A native-proportion
+  // gallery has a different width per photo, so stepping by one item's width — or
+  // dividing scrollLeft by it to get the index — would drift further out with every
+  // frame. Navigating to measured offsets is exact for uniform and mixed widths alike.
+  function galleryOffsets(){
+    const base = galleryTrack.getBoundingClientRect().left - galleryTrack.scrollLeft;
+    return Array.from(galleryTrack.children).map(el => el.getBoundingClientRect().left - base);
+  }
+  function galleryIndex(){
+    const offs = galleryOffsets();
+    let best = 0;
+    for (let i = 1; i < offs.length; i++) {
+      if (Math.abs(offs[i] - galleryTrack.scrollLeft) < Math.abs(offs[best] - galleryTrack.scrollLeft)) best = i;
+    }
+    return best;
+  }
+  function scrollGalleryTo(index){
+    const offs = galleryOffsets();
+    if (!offs.length) return;
+    galleryTrack.scrollTo({ left: offs[Math.min(Math.max(index, 0), offs.length - 1)], behavior:'smooth' });
+  }
+  document.getElementById('galleryNext').addEventListener('click', () => scrollGalleryTo(galleryIndex() + 1));
+  document.getElementById('galleryPrev').addEventListener('click', () => scrollGalleryTo(galleryIndex() - 1));
+  function updateGalleryCounter(){
+    if (!galleryTrack.children.length) return;
+    const current = Math.min(galleryIndex() + 1, currentPhotos.length);
+    galleryCounter.textContent = String(current).padStart(2,'0') + ' / ' + String(currentPhotos.length).padStart(2,'0');
+  }
+  galleryTrack.addEventListener('scroll', () => window.requestAnimationFrame(updateGalleryCounter), { passive:true });
+  updateGalleryCounter();
+
+  /* ---------------- view switching / routing ---------------- */
+  const views = Array.from(document.querySelectorAll('.view'));
+  const validViews = views.map(v => v.dataset.view);
+
+  // showView only paints. It must never write history, or every view change
+  // would overwrite the entry the user needs to go back to.
+  function showView(name){
+    if (!validViews.includes(name)) name = 'home';
+    if (name !== 'project-detail') pdStopPlayback();
+    views.forEach(v => v.classList.toggle('active', v.dataset.view === name));
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      const nv = a.dataset.nav;
+      a.classList.toggle('active', nv === name
+        || (nv === 'journal' && name === 'journal-detail')
+        || (nv === 'projects' && name === 'project-detail'));
+    });
+    window.scrollTo(0, 0);
+    if (name === 'journal-detail') requestAnimationFrame(updateGalleryCounter);
+  }
+
+  // Assigning location.hash is what makes back/forward work: the browser pushes
+  // a history entry for us and fires hashchange, which routes through
+  // applyRoute. Using history.pushState instead would throw a SecurityError
+  // when the page is opened over file://.
+  function navigate(hash){
+    if (location.hash === hash) { applyRoute(); return; }
+    location.hash = hash;
+  }
+
+  // Single source of truth: the hash. Detail views carry their index
+  // (#project-detail/2) so any history entry can be restored on its own,
+  // including after the iframe was torn down by pdStopPlayback.
+  function applyRoute(){
+    const raw = (location.hash || '#home').replace(/^#/, '');
+    const slash = raw.indexOf('/');
+    const name = slash === -1 ? raw : raw.slice(0, slash);
+    const param = slash === -1 ? '' : raw.slice(slash + 1);
+
+    if (name === 'project-detail') {
+      renderProjectDetail(clampIndex(param, works.length));
+      return;
+    }
+    if (name === 'journal-detail') {
+      renderJournalDetail(clampIndex(param, journalEntries.length));
+      return;
+    }
+    showView(name);
+  }
+
+  function clampIndex(value, length){
+    const n = parseInt(value, 10);
+    if (!Number.isFinite(n) || n < 0 || n >= length) return 0;
+    return n;
+  }
+
+  window.addEventListener('hashchange', applyRoute);
+
+  // Scoped to <a data-view> only — the wrapping <section> elements also carry
+  // data-view (for showView's active-section lookup), so a broader selector like
+  // '[data-view]' would attach a click listener to the whole section too, and a
+  // click bubbling up from a card inside it would immediately re-trigger showView
+  // for that same section, undoing whatever the card's own handler just did.
+  document.querySelectorAll('a[data-view]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      navigate('#' + el.dataset.view);
+    });
+  });
+
+  applyRoute();
+
+  /* ---------------- live clock ---------------- */
+  function tick(){
+    const now = new Date();
+    const opts = { weekday:'long', month:'long', day:'numeric', year:'numeric' };
+    document.getElementById('clock').textContent =
+      now.toLocaleDateString('en-US', opts) + ', ' + now.toLocaleTimeString('en-US', { hour12:false });
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+
+</body>
+</html>
